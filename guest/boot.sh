@@ -20,9 +20,13 @@ step_authman() { authman -U 505; waitfor /dev/authman 10; }
 # Text input: the service that knows languages and spelling, and the framework that apps connect to. keyboard-imf, an older interface, is only for touch-only phones.
 # They have to run before the launcher, which loads Search in advance.
 step_text() {
-  # The touch keyboard waits behind "Loading Language" until BlackBerry's installer has verified the language's package.
-  # No installer runs here, so its answer is given for it.
-  [ -n "$TOUCH" ] && { while :; do for r in /pps/system/installer/upd/current/*_imfVerifyRequest; do [ -e "$r" ] && case "$(<$r)" in *result::*) ;; *action::verify*) print 'result::success' >> "$r";; esac; done; sleep 2; done & }
+  # Text input waits until BlackBerry's installer has verified the language's package: until then the touch keyboard says
+  # "Loading Language" and a phone with keys ignores them. No installer runs here, so its answer is given for it.
+  # Requests are saved with their answers, and one answered in an earlier start would never be answered again: remove them first.
+  rm -f /pps/system/installer/upd/current/*_imfVerifyRequest
+  # Languages saved before they were verified stay that way at every later start, and no key is ever accepted: begin those anew.
+  O=/pps/services/input/options; [ -e $O ] && case "$(<$O)" in *verification_status::success*) ;; *) rm -f $O;; esac
+  { while :; do for r in /pps/system/installer/upd/current/*_imfVerifyRequest; do [ -e "$r" ] && case "$(<$r)" in *result::*) ;; *action::verify*) print 'result::success' >> "$r";; esac; done; sleep 2; done & }
   export MALLOC_ARENA_CACHE_MAXSZ=2000000; mkdir -p /accounts/1000/_startup_data/sys/input; MALLOC_ARENA_SIZE=131072 input_service -U 215:215,1005,1205 >/dev/null 2>&1 & waitfor /dev/inputsys 5
   imfwk -U 115:115 >/dev/null 2>&1 & waitfor /dev/input 5
   # A phone's set-up chooses the first language. With none, Tutorials crashes.
