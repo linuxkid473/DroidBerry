@@ -9,8 +9,8 @@ if [ "$(cat "$DB/flags" 2>/dev/null)" != "$STAMP" ]; then
 fi
 ninja -C "$DB" dynarmic >/dev/null
 CXX=("$B/clang++" --target=aarch64-linux-android29 -std=gnu++20 "${OPT[@]}" -g1 -Wall -Wno-misleading-indentation -fPIC "-I$D/src" "-I$D/externals/mcl/include" "-I$D/externals/fmt/include" "-I$ROOT/build/boost")
-pids=(); for f in "$ROOT"/native/src/{space,cpu,elf,kernel,system,gpu,input,bb10}.cpp "$ROOT/tests/boot.cpp"; do o="$O/$(basename "$f" .cpp).o"; if [ ! -f "$o" ] || [ -n "$(find "$f" "$ROOT"/native/src/*.h "$ROOT"/native/src/*.inc "$ROOT"/native/gen/*.inc -newer "$o" 2>/dev/null)" ]; then "${CXX[@]}" -c "$f" -o "$o" & pids+=($!); fi; done
+pids=(); for f in "$ROOT"/native/src/{space,cpu,elf,kernel,system,gpu,audio,input,bb10}.cpp "$ROOT/tests/boot.cpp"; do o="$O/$(basename "$f" .cpp).o"; if [ ! -f "$o" ] || [ -n "$(find "$f" "$ROOT"/native/src/*.h "$ROOT"/native/src/*.inc "$ROOT"/native/gen/*.inc -newer "$o" 2>/dev/null)" ]; then "${CXX[@]}" -c "$f" -o "$o" & pids+=($!); fi; done
 for p in "${pids[@]}"; do wait $p || exit 1; done
-"${CXX[@]}" "$O"/{space,cpu,elf,kernel,system,gpu,input,bb10,boot}.o -static-libstdc++ "$DB/src/dynarmic/libdynarmic.a" "$DB/externals/fmt/libfmt.a" "$DB/externals/mcl/src/libmcl.a" -llog -lEGL -lGLESv3 -landroid -lnativewindow -o "$O/boot"
+"${CXX[@]}" "$O"/{space,cpu,elf,kernel,system,gpu,audio,input,bb10,boot}.o -static-libstdc++ "$DB/src/dynarmic/libdynarmic.a" "$DB/externals/fmt/libfmt.a" "$DB/externals/mcl/src/libmcl.a" -llog -lEGL -lGLESv3 -landroid -lnativewindow -laaudio -o "$O/boot"
 [ -n "$NOPUSH" ] || "$SDK/platform-tools/adb" -s emulator-5580 push "$O/boot" /data/local/tmp/ >/dev/null
 echo built

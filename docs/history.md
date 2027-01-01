@@ -58,4 +58,4 @@ binaries. No leaked QNX source was used.
 
 ## Next
 
-Sound, the camera, newer certificates for the Browser, and trying real accounts in the Hub.
+The camera and microphone, newer certificates for the Browser, and trying real accounts in the Hub.

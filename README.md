@@ -50,7 +50,9 @@ It has been used on a Pixel 7 Pro and an Android 14 emulator. Other phones are u
 
 - **Dead services stay dead.** BBM and BlackBerry World open but cannot connect.
 - **Old certificates** mean many of today's web sites are refused.
-- **No calls, SMS, camera, sound, sensors, Bluetooth or GPS.**
+- **Sound is new.** Games and apps can play through the phone's speaker or headphones. Recording does not work, and
+  the volume keys set the Android media volume, not BlackBerry's.
+- **No calls, SMS, camera, microphone, sensors, Bluetooth or GPS.**
 - **Android apps (APK) do not run**, including Android apps packed as `.bar`. BlackBerry's Android runtime is not used yet.
 - Sideloaded apps cannot be removed from inside BlackBerry 10 yet.
 - Mail and calendar accounts have not been tried.

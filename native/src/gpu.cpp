@@ -1,5 +1,6 @@
 #include "gpu.h"
 #include "input.h"
+#include "audio.h"
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <GLES3/gl31.h>
@@ -376,6 +377,9 @@ void gpuSvc(Kernel& k, Thread& t) {
     case 0x108: R.post([] { glFlush(); }); R.finish(); break;
     case 0x301: { std::lock_guard<std::mutex> g(k.K); u32 pid = 0; for (auto& [id, p] : k.procs) if (p->exe.find("sys.keyboard") != std::string::npos && !p->zombie) pid = id; a.ret(pid); break; }      // where the on-screen keyboard runs
     case 0x302: gpuKeyboard = (int)a.w(0); break;
+    case 0x310: a.ret(audioOpen(a.t.p->pid, a.w(0), a.w(1), a.w(2), a.w(3))); break;      // sound: see audio.h
+    case 0x311: { u32 at = a.w(1), len = std::min(a.w(2), 1u << 20); a.ret(a.m.check(at, len, P_READ) ? audioWrite(a.t.p->pid, a.w(0), a.m.host<u8>(at), len, a.w(3)) : -14); break; }
+    case 0x312: audioControl(a.t.p->pid, a.w(0), a.w(1)); break;
     case 0x300: { InputEvent e; bool ok = inputWait(e, 1000); if (ok) a.m.wr(a.w(0), e); a.ret(ok); break; }
     case 0x200: a.ret(ctxCreate(a)); break;
     case 0x201: { std::shared_ptr<Ctx> x; { std::lock_guard<std::mutex> l(G); auto i = ctxs.find(a.w(0)); if (i != ctxs.end()) { x = i->second; ctxs.erase(i); } } if (x) { eglDestroyContext(dpy, x->c); if (x->pb) eglDestroySurface(dpy, x->pb); } break; }
@@ -397,9 +401,10 @@ void gpuSvc(Kernel& k, Thread& t) {
 }
 std::atomic<int> gpuKeyboard{0};
 void gpuConfigure(int w, int h, int mw, int mh) { W = w; H = h; MMW = mw; MMH = mh; }
-void gpuSetWindow(ANativeWindow* w) { if (w) ANativeWindow_acquire(w); R.post([w] { R.setWindow(w); }); if (!w) R.finish(); }
+void gpuSetWindow(ANativeWindow* w) { audioMute(!w); if (w) ANativeWindow_acquire(w); R.post([w] { R.setWindow(w); }); if (!w) R.finish(); }
 void gpuThreadExit() { if (C) { eglMakeCurrent(dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT); C = nullptr; S = nullptr; } if (dpy != EGL_NO_DISPLAY) eglReleaseThread(); }
 void gpuProcessExit(int pid) {
+    audioProcessExit(pid);
     std::vector<EGLContext> dead; std::lock_guard<std::mutex> l(G); for (auto i = ctxs.begin(); i != ctxs.end();) if (i->second->pid == pid) { dead.push_back(i->second->c); i = ctxs.erase(i); } else ++i; for (auto c : dead) eglDestroyContext(dpy, c);
     std::erase_if(surfs, [&](auto& x) { return x.second->pid == pid; }); for (auto i = imgs.begin(); i != imgs.end();) if (i->second.pid == pid) { if (i->second.raw) xDestroyImage(dpy, i->second.raw); i = imgs.erase(i); } else ++i; std::erase_if(bufs, [&](auto& x) { return x.second->pid == pid; }); std::erase_if(syncs, [&](auto& x) { return x.second.first == pid; });
 }

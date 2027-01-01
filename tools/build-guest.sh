@@ -12,6 +12,14 @@ n = sorted(x for x in Elf(sys.argv[2]).syms if x.startswith("gl") and x.isalnum(
 open(sys.argv[3], "w").write(".syntax unified\n.arm\n.text\n" + "".join(f".globl {x}\n.type {x},%function\n{x}:\n" for x in n) + " mov r0,#0\n bx lr\n")' "$ROOT/tools" "$ROOT/.firmware/os/usr/lib/libGLESv1_CM.so.1" "$O/gles1.S"
 "${CC[@]}" -c "$O/gles1.S" -o "$O/gles1.o"; "${LD[@]}" "$O/gles1.o" "$O/libc.so.3" -soname libGLESv1_CM.so.1 -o "$O/gpu/libGLESv1_CM.so.1"
 lib libopenwfd-bb.so openwfd.c; lib screen-gpu.so blit.c; lib libEGL.so.1 egl.c; lib libGLESv2.so.1 gen_gles2.S; lib libbb-input.so input.c; lib libnohid.so nohid.c
+# Sound: BlackBerry's library replaced by ours. Every name it exports that we do not implement says there is no such device.
+"${CC[@]}" -c "$G/asound.c" -o "$O/asound.o"
+python3 -c 'import sys,subprocess
+def names(*a): return {l.split()[-1] for l in subprocess.run([sys.argv[1],*a],capture_output=True,text=True).stdout.splitlines() if " T " in l}
+n = sorted(x for x in names("-D","--defined-only",sys.argv[2]) - names("--defined-only",sys.argv[3]) if x.startswith("snd_"))
+def value(x): return "#1024" if x.endswith("_sizeof") else "#0" if x.endswith(("_free","_free_hint")) else "#-19"
+open(sys.argv[4],"w").write(".syntax unified\n.arm\n.text\n" + "".join(f".globl {x}\n.type {x},%function\n{x}:\n mvn r0,#18\n bx lr\n" if value(x)=="#-19" else f".globl {x}\n.type {x},%function\n{x}:\n mov r0,{value(x)}\n bx lr\n" for x in n))' "$B/bin/llvm-nm" "$ROOT/.firmware/os/lib/libasound.so.2" "$O/asound.o" "$O/asound-rest.S"
+"${CC[@]}" -c "$O/asound-rest.S" -o "$O/asound-rest.o"; "${LD[@]}" --unresolved-symbols=ignore-all "$O/asound.o" "$O/asound-rest.o" "$O/libc.so.3" -soname libasound.so.2 -o "$O/gpu/libasound.so.2"
 cat > "$O/gpu/graphics.conf" <<'C'
 begin khronos
   begin egl display 1

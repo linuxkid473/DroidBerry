@@ -85,6 +85,14 @@ Frames never queue up: a newer frame replaces one that is still waiting, and a p
 
 BB10 uses B,G,R,A colours. `bgraWorks()` tries whether the phone's driver really handles them and converts if not.
 
+## Sound: `audio.cpp`, `guest/asound.c`
+
+Every BB10 program plays through `libasound.so.2`, directly or through OpenAL, SDL or the media player. That library
+is replaced (`/gpu` is first on the library path): the playback calls hand samples to the runtime, each stream is an
+AAudio stream, and the write blocks until there is room, which is what paces the program. Recording and the mixer
+answer "no such device"; all other names the original exports are there and answer the same. Nothing plays while the
+app is off screen.
+
 ## Input: `input.cpp`, `guest/input.c`
 
 A helper inside BB10 waits for events and hands them to the window server with `screen_inject_event()`. The strip below the

@@ -67,6 +67,7 @@ void bb10Setup(Kernel& k, const std::string& root, Device d) {
         {"/var/etc/default_personal", "/var/etc/default_order_personal"}, {"/var/etc/default_work", "/var/etc/default_order_work"},
         {"/var/etc/default_kids", "/var/etc/default_order_kids"}, {"/tmp", "/dev/shmem"},
         {"/bin/sh", "/proc/boot/ksh"}, {"/usr/lib/ldqnx.so.2", "/proc/boot/libc.so.3"},
+        {"/base/lib/libasound.so.2", "/gpu/libasound.so.2"}, {"/lib/libasound.so.2", "/gpu/libasound.so.2"},
         {"/base/usr/lib/libEGL.so.1", "/gpu/libEGL.so.1"}, {"/base/usr/lib/libGLESv2.so.1", "/gpu/libGLESv2.so.1"},
         {"/base/usr/lib/libGLESv1_CM.so.1", "/gpu/libGLESv1_CM.so.1"}, {"/usr/lib/libGLESv1_CM.so.1", "/gpu/libGLESv1_CM.so.1"}, {"/usr/lib/libEGL.so.1", "/gpu/libEGL.so.1"}, {"/usr/lib/libGLESv2.so.1", "/gpu/libGLESv2.so.1"}};
     // Languages come as packages. Each lists the links its installer makes: "ln:assets/data/:/usr/share/imf/data". Text input waits for them.
