@@ -1,0 +1,13 @@
+# BlackBerry's software is never part of this repository
+.firmware/
+*.exe
+*.7z
+
+# built or downloaded
+.toolchain/
+build/
+third_party/
+*.apk
+*.jks
+__pycache__/
+.DS_Store
