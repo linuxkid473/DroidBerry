@@ -63,7 +63,9 @@ It has been used on a Pixel 7 Pro and an Android 14 emulator. Other phones are u
 
 ## Credits and licence
 
-The recompiler is [dynarmic](https://github.com/azahar-emu/dynarmic); see [third-party notices](THIRD_PARTY_NOTICES.md).
+DroidBerry's code is under the [MIT licence](LICENSE). The recompiler is [dynarmic](https://github.com/azahar-emu/dynarmic), under its
+own licence; see [third-party notices](THIRD_PARTY_NOTICES.md). The licence covers this project's code only, not BlackBerry's
+software or trademarks.
 
 DroidBerry is an unofficial hobby project. It is not affiliated with or endorsed by BlackBerry Limited. BlackBerry, BlackBerry 10,
 BBM and the BlackBerry logo are trademarks of their owners.
